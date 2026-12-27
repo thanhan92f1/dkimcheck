@@ -316,7 +316,10 @@ fn run_keygen(args: KeygenArgs) -> Result<u8, String> {
         }
         Format::Text => {
             let mode = if cfg!(unix) { " (mode 0600)" } else { "" };
-            println!("Private key ({algorithm}) written to {}{mode}", path.display());
+            println!(
+                "Private key ({algorithm}) written to {}{mode}",
+                path.display()
+            );
             println!("Keep it secret and configure it in your signer (OpenDKIM, Rspamd, ...).");
             println!();
             println!("DNS name:  {name}");
@@ -398,13 +401,13 @@ fn print_selector(report: &SelectorReport) {
         if report.records.len() > 1 {
             println!("  record {}:", i + 1);
         }
-        let lengths: Vec<String> = record
-            .string_lengths
-            .iter()
-            .map(usize::to_string)
-            .collect();
+        let lengths: Vec<String> = record.string_lengths.iter().map(usize::to_string).collect();
         println!("  key     {}", describe_key(&record.key));
-        println!("  strings {} ({} bytes)", lengths.len(), lengths.join(" + "));
+        println!(
+            "  strings {} ({} bytes)",
+            lengths.len(),
+            lengths.join(" + ")
+        );
         print_findings(&record.key.findings, "  ");
     }
 }
@@ -438,7 +441,10 @@ fn print_discover(report: &DiscoverReport) {
     }
     if !report.found.is_empty() {
         println!();
-        println!("Run `dkimcheck check {} -s <selector>` for details.", report.domain);
+        println!(
+            "Run `dkimcheck check {} -s <selector>` for details.",
+            report.domain
+        );
     }
 }
 

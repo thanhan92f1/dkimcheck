@@ -140,7 +140,11 @@ fn parse_rsa_public_key(body: &[u8]) -> Result<(u32, Option<u64>), String> {
     let modulus = positive_integer(modulus, "RSA modulus")?;
     let exponent = positive_integer(exponent, "RSA public exponent")?;
     let value = if exponent.len() <= 8 {
-        Some(exponent.iter().fold(0u64, |acc, &b| (acc << 8) | u64::from(b)))
+        Some(
+            exponent
+                .iter()
+                .fold(0u64, |acc, &b| (acc << 8) | u64::from(b)),
+        )
     } else {
         None
     };
@@ -279,7 +283,10 @@ pub(crate) mod testutil {
     }
 
     pub fn rsa_spki(bits: usize) -> Vec<u8> {
-        let algorithm = tlv(0x30, &[tlv(0x06, OID_RSA_ENCRYPTION), vec![0x05, 0x00]].concat());
+        let algorithm = tlv(
+            0x30,
+            &[tlv(0x06, OID_RSA_ENCRYPTION), vec![0x05, 0x00]].concat(),
+        );
         let mut bit_string = vec![0u8];
         bit_string.extend(rsa_public_key(bits));
         tlv(0x30, &[algorithm, tlv(0x03, &bit_string)].concat())

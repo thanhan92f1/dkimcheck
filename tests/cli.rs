@@ -160,7 +160,10 @@ fn keygen_writes_a_key_and_a_publishable_record() {
     }
 
     // The printed record must pass our own audit.
-    let out = run_with_stdin(&["verify-record", "--strict"], json["zone"].as_str().unwrap());
+    let out = run_with_stdin(
+        &["verify-record", "--strict"],
+        json["zone"].as_str().unwrap(),
+    );
     assert_eq!(
         out.status.code(),
         Some(0),
@@ -233,7 +236,15 @@ fn discover_list_prints_builtin_and_extra_selectors() {
     assert_eq!(out.status.code(), Some(0));
     let stdout = String::from_utf8_lossy(&out.stdout);
     let lines: Vec<&str> = stdout.lines().collect();
-    for expected in ["google", "selector1", "selector2", "k1", "s1", "mxvault", "custom1"] {
+    for expected in [
+        "google",
+        "selector1",
+        "selector2",
+        "k1",
+        "s1",
+        "mxvault",
+        "custom1",
+    ] {
         assert!(lines.contains(&expected), "{expected} missing");
     }
 }

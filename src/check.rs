@@ -139,7 +139,9 @@ fn validate_labels(name: &str, what: &str) -> Result<(), String> {
             return Err(format!("the {what} \"{name}\" contains an empty label"));
         }
         if label.len() > 63 {
-            return Err(format!("the {what} \"{name}\" has a label over 63 characters"));
+            return Err(format!(
+                "the {what} \"{name}\" has a label over 63 characters"
+            ));
         }
         if let Some(c) = label
             .chars()
@@ -188,7 +190,9 @@ pub fn check_selector(resolver: &dyn TxtResolver, domain: &str, selector: &str) 
         }
         Err(err) => {
             report.status = Status::DnsError;
-            report.findings.push(Finding::error("dns-error", err.to_string()));
+            report
+                .findings
+                .push(Finding::error("dns-error", err.to_string()));
             return report;
         }
     };
@@ -211,10 +215,7 @@ pub fn check_selector(resolver: &dyn TxtResolver, domain: &str, selector: &str) 
         ));
     }
     for strings in &answer.records {
-        let value: String = strings
-            .iter()
-            .map(|s| String::from_utf8_lossy(s))
-            .collect();
+        let value: String = strings.iter().map(|s| String::from_utf8_lossy(s)).collect();
         report.records.push(RecordReport {
             key: record::analyze(&value),
             string_lengths: strings.iter().map(Vec::len).collect(),
@@ -323,7 +324,10 @@ mod tests {
         let resolver = FakeResolver::new().with_txt("s1._domainkey.example.com", &[a, b]);
         let report = check_selector(&resolver, "example.com", "s1");
         assert_eq!(report.status, Status::Ok, "{report:?}");
-        assert_eq!(report.records[0].string_lengths, vec![255, record.len() - 255]);
+        assert_eq!(
+            report.records[0].string_lengths,
+            vec![255, record.len() - 255]
+        );
         assert_eq!(report.records[0].key.key_bits, Some(2048));
     }
 
@@ -373,9 +377,18 @@ mod tests {
             .with_txt("weak._domainkey.example.com", &[&weak])
             .with_txt("gone._domainkey.example.com", &["v=DKIM1; k=rsa; p="])
             .with_txt("bad._domainkey.example.com", &["v=DKIM1; k=rsa; p=@@@"]);
-        assert_eq!(check_selector(&resolver, "example.com", "weak").status, Status::Warning);
-        assert_eq!(check_selector(&resolver, "example.com", "gone").status, Status::Revoked);
-        assert_eq!(check_selector(&resolver, "example.com", "bad").status, Status::Error);
+        assert_eq!(
+            check_selector(&resolver, "example.com", "weak").status,
+            Status::Warning
+        );
+        assert_eq!(
+            check_selector(&resolver, "example.com", "gone").status,
+            Status::Revoked
+        );
+        assert_eq!(
+            check_selector(&resolver, "example.com", "bad").status,
+            Status::Error
+        );
     }
 
     #[test]

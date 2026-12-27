@@ -144,7 +144,9 @@ pub fn parse_tag_list(input: &str, findings: &mut Vec<Finding>) -> Option<Vec<Ta
         if tags.iter().any(|t| t.name == name) {
             findings.push(Finding::error(
                 "duplicate-tag",
-                format!("tag {name}= appears more than once; RFC 6376 makes the whole record invalid"),
+                format!(
+                    "tag {name}= appears more than once; RFC 6376 makes the whole record invalid"
+                ),
             ));
             continue;
         }
@@ -191,7 +193,11 @@ pub fn analyze(record: &str) -> KeyRecord {
     let Some(tags) = parse_tag_list(record, findings) else {
         return out;
     };
-    let get = |name: &str| tags.iter().find(|t| t.name == name).map(|t| t.value.as_str());
+    let get = |name: &str| {
+        tags.iter()
+            .find(|t| t.name == name)
+            .map(|t| t.value.as_str())
+    };
 
     // v=
     if let Some(version) = get("v") {
@@ -329,7 +335,10 @@ pub fn analyze(record: &str) -> KeyRecord {
 
     // p=
     let Some(p) = get("p") else {
-        findings.push(Finding::error("missing-key", "the required p= tag is missing"));
+        findings.push(Finding::error(
+            "missing-key",
+            "the required p= tag is missing",
+        ));
         return out;
     };
     let compact: String = p.chars().filter(|&c| !is_fws(c)).collect();
@@ -601,7 +610,11 @@ mod tests {
 
     #[test]
     fn empty_p_means_revoked() {
-        for record in ["v=DKIM1; k=rsa; p=", "v=DKIM1; p= ;", "v=DKIM1; k=ed25519; p=  "] {
+        for record in [
+            "v=DKIM1; k=rsa; p=",
+            "v=DKIM1; p= ;",
+            "v=DKIM1; k=ed25519; p=  ",
+        ] {
             let r = analyze(record);
             assert!(r.revoked, "{record}");
             assert_eq!(codes(&r), vec!["revoked"], "{record}");
@@ -777,7 +790,10 @@ mod tests {
         let rsa = STANDARD.encode(testutil::rsa_spki(2048));
         let r = analyze(&format!("v=DKIM1; k=ed25519; p={rsa}"));
         assert!(r.findings[0].message.contains("RSA key"));
-        let r = analyze(&format!("v=DKIM1; k=ed25519; p={}", STANDARD.encode([1u8; 16])));
+        let r = analyze(&format!(
+            "v=DKIM1; k=ed25519; p={}",
+            STANDARD.encode([1u8; 16])
+        ));
         assert!(codes(&r).contains(&"bad-key"));
     }
 

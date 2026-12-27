@@ -169,7 +169,9 @@ fn read_quoted(bytes: &[u8], mut i: usize) -> Result<(String, usize), String> {
         match bytes[i] {
             b'"' => return Ok((String::from_utf8_lossy(&out).into_owned(), i + 1)),
             b'\\' => {
-                let digits = bytes.get(i + 1..i + 4).filter(|d| d.iter().all(u8::is_ascii_digit));
+                let digits = bytes
+                    .get(i + 1..i + 4)
+                    .filter(|d| d.iter().all(u8::is_ascii_digit));
                 if let Some(d) = digits {
                     let value = d
                         .iter()
@@ -238,8 +240,15 @@ mod tests {
 
     #[test]
     fn zone_line_formats() {
-        let one = zone_line("s1._domainkey.example.com", 3600, &["v=DKIM1; p=".to_string()]);
-        assert_eq!(one, "s1._domainkey.example.com. 3600 IN TXT \"v=DKIM1; p=\"");
+        let one = zone_line(
+            "s1._domainkey.example.com",
+            3600,
+            &["v=DKIM1; p=".to_string()],
+        );
+        assert_eq!(
+            one,
+            "s1._domainkey.example.com. 3600 IN TXT \"v=DKIM1; p=\""
+        );
         let two = zone_line(
             "s1._domainkey.example.com.",
             300,

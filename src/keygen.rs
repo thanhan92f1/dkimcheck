@@ -186,7 +186,9 @@ mod tests {
     #[test]
     fn rsa2048_key_produces_a_clean_record() {
         let key = generate(KeyAlgorithm::Rsa2048).unwrap();
-        assert!(key.private_key_pem.starts_with("-----BEGIN PRIVATE KEY-----\n"));
+        assert!(key
+            .private_key_pem
+            .starts_with("-----BEGIN PRIVATE KEY-----\n"));
         let audited = record::analyze(&key.record(false));
         assert_eq!(audited.key_bits, Some(2048));
         assert_eq!(audited.key_encoding, Some("spki"));

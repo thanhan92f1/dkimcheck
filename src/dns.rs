@@ -216,7 +216,10 @@ mod tests {
     fn fake_resolver_answers_and_normalises_names() {
         let r = FakeResolver::new().with_txt("S1._domainkey.Example.COM.", &["v=DKIM1; ", "p="]);
         let answer = r.lookup_txt("s1._domainkey.example.com").unwrap();
-        assert_eq!(answer.records, vec![vec![b"v=DKIM1; ".to_vec(), b"p=".to_vec()]]);
+        assert_eq!(
+            answer.records,
+            vec![vec![b"v=DKIM1; ".to_vec(), b"p=".to_vec()]]
+        );
         assert!(answer.cname_chain.is_empty());
     }
 
@@ -239,14 +242,23 @@ mod tests {
             .with_cname("a.example.com", "b.example.com")
             .with_cname("b.example.com", "a.example.com")
             .with_error("c.example.com", LookupError::Failed("timeout".into()));
-        assert_eq!(r.lookup_txt("missing.example.com"), Err(LookupError::NxDomain));
-        assert!(matches!(r.lookup_txt("a.example.com"), Err(LookupError::Failed(_))));
+        assert_eq!(
+            r.lookup_txt("missing.example.com"),
+            Err(LookupError::NxDomain)
+        );
+        assert!(matches!(
+            r.lookup_txt("a.example.com"),
+            Err(LookupError::Failed(_))
+        ));
         assert_eq!(
             r.lookup_txt("c.example.com").unwrap_err().to_string(),
             "DNS lookup failed: timeout"
         );
         let dangling = FakeResolver::new().with_cname("x.example.com", "y.example.com");
-        assert_eq!(dangling.lookup_txt("x.example.com"), Err(LookupError::NxDomain));
+        assert_eq!(
+            dangling.lookup_txt("x.example.com"),
+            Err(LookupError::NxDomain)
+        );
     }
 
     #[test]
