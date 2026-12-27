@@ -1,0 +1,32 @@
+[package]
+name = "dkimcheck"
+version = "0.1.0"
+edition = "2021"
+description = "Audit DKIM public-key DNS records (RFC 6376, 8301, 8463), discover selectors and generate DKIM key pairs"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/thanhan92f1/dkimcheck"
+readme = "README.md"
+keywords = ["dkim", "email", "dns", "rfc6376", "ed25519"]
+categories = ["command-line-utilities", "email", "cryptography"]
+exclude = [".github/"]
+
+[dependencies]
+base64 = "0.22"
+clap = { version = "4.5", features = ["derive"] }
+ed25519-dalek = { version = "2.1", features = ["rand_core", "pkcs8", "pem"] }
+hickory-resolver = "0.24"
+rand = "0.8"
+rsa = "0.9"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+zeroize = "1"
+
+# RSA key generation is painfully slow without optimisation; optimise
+# dependencies even in debug and test builds.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
